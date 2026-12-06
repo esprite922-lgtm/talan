@@ -1,0 +1,25 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-title">
+    <div class="brand-mark">CloudCraft</div>
+    <h1 id="login-title">Bon retour.</h1>
+    <p class="auth-intro">Connectez-vous pour reprendre la conception de votre infrastructure cloud.</p>
+
+    @if (justRegistered()) {
+      <p class="auth-success" role="status">Compte créé avec succès. Connectez-vous pour continuer.</p>
+    }
+
+    <form class="auth-form" (submit)="$event.preventDefault(); submit()">
+      <div class="field">
+        <label for="username">Nom d’utilisateur</label>
+        <input id="username" [(ngModel)]="username" (ngModelChange)="username.set($event)" name="username" autocomplete="username" placeholder="ex. alexandre" required />
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" [(ngModel)]="password" (ngModelChange)="password.set($event)" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required />
+      </div>
+      @if (error()) { <p class="auth-alert" role="alert">{{ error() }}</p> }
+      <button class="auth-submit" type="submit" [disabled]="loading()">{{ loading() ? 'Connexion…' : 'Se connecter' }}</button>
+    </form>
+    <p class="auth-switch">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+  </section>
+</main>

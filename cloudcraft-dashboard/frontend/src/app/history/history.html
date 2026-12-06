@@ -1,0 +1,56 @@
+<div class="page">
+  <header class="page-header">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> Centre de pilotage</span>
+      <h1>Vos infrastructures.</h1>
+      <p class="subtitle">Retrouvez vos architectures générées, leurs estimations et les contrôles de qualité associés.</p>
+    </div>
+    <a routerLink="/" class="btn-primary btn-new">＋ Nouvelle demande</a>
+  </header>
+
+  <div class="history-summary" aria-label="Résumé de l’historique">
+    <div class="summary-card"><span class="summary-icon blue">⌁</span><div><strong>{{ requests().length }}</strong><span>projet(s) enregistré(s)</span></div></div>
+    <div class="summary-card"><span class="summary-icon green">✓</span><div><strong>Prêt à explorer</strong><span>vos architectures au même endroit</span></div></div>
+    <div class="summary-card summary-tip"><span class="summary-icon purple">✦</span><div><strong>Conseil</strong><span>ouvrez une carte pour consulter le Terraform</span></div></div>
+  </div>
+
+  @if (loading()) {
+    <div class="state-panel loading-state"><span class="state-spinner"></span><div><strong>Chargement de vos projets</strong><span>Nous récupérons vos dernières architectures…</span></div></div>
+  }
+  @if (errorMessage()) {
+    <div class="state-panel error-state"><span>!</span><div><strong>Impossible de charger l’historique</strong><span>{{ errorMessage() }}</span></div></div>
+  }
+  @if (!loading() && requests().length === 0 && !errorMessage()) {
+    <div class="state-panel empty-state"><span class="empty-icon">✦</span><h2>Votre espace est encore vide</h2><p>Créez votre première architecture cloud en répondant à quelques questions.</p><a routerLink="/" class="btn-primary">Commencer un projet</a></div>
+  }
+
+  <div class="list">
+    @for (item of requests(); track item.id) {
+      <div class="card" [class.card-expanded]="expandedId() === item.id">
+        <button type="button" class="card-header" (click)="toggleExpand(item.id)" [attr.aria-expanded]="expandedId() === item.id">
+          <div class="card-main">
+            <span class="badge" [class]="statusClass(item.status)">{{ statusLabel(item.status) }}</span>
+            <span class="description">{{ item.description || '(sans description)' }}</span>
+          </div>
+          <div class="card-meta">
+            @if (costLabel(item); as cost) { <span class="cost-pill">{{ cost }}</span> }
+            @if (item.generatedCodeId) {
+              <span class="check-row">
+                <span class="check" [class]="checkClass(item.securityPassed)" title="Sécurité">🔒 {{ checkLabel(item.securityPassed) }}</span>
+                <span class="check" [class]="checkClass(item.tflintPassed)" title="tflint">🧪 {{ checkLabel(item.tflintPassed) }}</span>
+                <span class="check" [class]="checkClass(item.checkovPassed)" title="checkov">🛡️ {{ checkLabel(item.checkovPassed) }}</span>
+              </span>
+            }
+            <span class="date">{{ formatDate(item.createdAt) }}</span><span class="chevron">{{ expandedId() === item.id ? '▾' : '▸' }}</span>
+          </div>
+        </button>
+        @if (expandedId() === item.id) {
+          <div class="card-body">
+            @if (item.terraformCode) { <span class="detail-label">Code Terraform · {{ resourceCount(item) }} ressource(s)</span><pre class="code-block">{{ item.terraformCode }}</pre> }
+            @else { <p class="hint">Aucun code généré pour cette demande.</p> }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

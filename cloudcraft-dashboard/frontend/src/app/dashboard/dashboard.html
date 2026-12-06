@@ -1,0 +1,54 @@
+<main class="dashboard-shell">
+  <header class="topbar">
+    <a routerLink="/" class="brand"><span class="brand-symbol">✦</span><span>Cloud<span>Craft</span></span></a>
+    <nav><a class="nav-active" routerLink="/dashboard">Workspace</a><a routerLink="/historique">Historique</a></nav>
+    <a routerLink="/" class="create-button">＋ Nouvelle architecture</a>
+  </header>
+
+  <section class="hero">
+    <div><span class="kicker"><i></i> Cloud Architecture Studio</span><h1>Votre espace<br><em>d’architecture.</em></h1><p>Concevez, analysez et sécurisez vos infrastructures cloud depuis un seul espace de travail.</p></div>
+    <div class="hero-orbit"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">✦<small>AI</small></div><span class="orbit-node node-a">AWS</span><span class="orbit-node node-b">IaC</span><span class="orbit-node node-c">SEC</span></div>
+  </section>
+
+  @if (loading()) { <div class="loading-card"><span class="spinner"></span> Synchronisation de votre workspace…</div> }
+  @if (error()) { <div class="error-card">{{ error() }}</div> }
+
+  <section class="metric-grid">
+    <article class="metric-card metric-main"><span class="metric-label">Architectures générées</span><strong>{{ generatedCount() }}</strong><span class="metric-foot"><b class="positive">●</b> prêtes à être explorées</span><div class="sparkline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+    <article class="metric-card"><span class="metric-label">Score de sécurité</span><strong>{{ requests().length ? ((secureCount() / requests().length) * 100 | number:'1.0-0') : 0 }}<small>%</small></strong><span class="metric-foot"><b class="cyan">◈</b> basé sur vos contrôles</span><div class="score-ring"><span>{{ requests().length ? ((secureCount() / requests().length) * 100 | number:'1.0-0') : 0 }}%</span></div></article>
+    <article class="metric-card"><span class="metric-label">Ressources cartographiées</span><strong>{{ totalResources() }}</strong><span class="metric-foot"><b class="purple">◆</b> AWS components</span><div class="bar-chart"><i style="height:42%"></i><i style="height:68%"></i><i style="height:52%"></i><i style="height:90%"></i><i style="height:72%"></i><i style="height:100%"></i></div></article>
+    <article class="metric-card"><span class="metric-label">En traitement</span><strong>{{ pendingCount() }}</strong><span class="metric-foot"><b class="orange">◌</b> pipeline IA actif</span><div class="pulse-line"></div></article>
+  </section>
+
+  <section class="content-grid">
+    <div class="projects-panel panel">
+      <div class="panel-heading"><div><span class="section-kicker">WORKSPACE</span><h2>Projets récents</h2></div><a routerLink="/historique">Voir tout <span>↗</span></a></div>
+      @if (!loading() && recent().length === 0) { <div class="empty-projects"><span>✦</span><h3>Votre workspace est prêt.</h3><p>Créez votre première architecture pour commencer.</p><a routerLink="/" class="create-button">Commencer</a></div> }
+      <div class="project-list">
+        @for (item of recent(); track item.id) {
+          <button class="project-row" type="button" (click)="openProject(item)">
+            <span class="project-mark" [class]="statusClass(item.status)">{{ item.description ? item.description.charAt(0).toUpperCase() : 'A' }}</span>
+            <span class="project-info"><strong>{{ item.description || 'Architecture sans titre' }}</strong><small>{{ formatDate(item.createdAt) }} · {{ resourceCount(item) }} ressources</small></span>
+            <span class="project-security" [class.good]="securityScore(item) >= 80"><b>{{ securityScore(item) }}%</b><small>security</small></span>
+            <span class="project-cost">{{ cost(item) }}<small>/ mois</small></span><span class="row-arrow">↗</span>
+          </button>
+        }
+      </div>
+    </div>
+    <aside class="insight-panel panel"><span class="section-kicker">INSIGHT ENGINE</span><h2>Une architecture<br><em>plus intelligente.</em></h2><p>Chaque génération est analysée, contrôlée et chiffrée avant d’arriver dans votre workspace.</p><div class="insight-line"><span>AI ARCHITECT</span><b>ONLINE</b></div><div class="insight-visual"><span class="v-line"></span><span class="v-line"></span><span class="v-line"></span><div class="v-center">✦</div></div><a routerLink="/" class="insight-action">Lancer une analyse <span>→</span></a></aside>
+  </section>
+
+  @if (selected(); as project) {
+    <div class="drawer-backdrop" (click)="closeProject()"></div>
+    <aside class="project-drawer" aria-label="Détail du projet">
+      <button class="drawer-close" type="button" (click)="closeProject()">×</button>
+      <span class="kicker"><i></i> Project detail · #{{ project.id }}</span><h2>{{ project.description || 'Architecture sans titre' }}</h2><p class="drawer-date">Générée le {{ formatDate(project.createdAt) }}</p>
+      <div class="tabs"><button [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">Overview</button><button [class.active]="activeTab() === 'code'" (click)="setTab('code')">Code</button><button [class.active]="activeTab() === 'security'" (click)="setTab('security')">Security</button><button [class.active]="activeTab() === 'cost'" (click)="setTab('cost')">Cost</button></div>
+      @if (activeTab() === 'overview') { <div class="drawer-stats"><div><span>Statut</span><b class="status-text">{{ statusLabel(project.status) }}</b></div><div><span>Ressources</span><b>{{ resourceCount(project) }}</b></div><div><span>Budget estimé</span><b>{{ cost(project) }}</b></div></div><div class="drawer-card"><span class="section-kicker">ARCHITECTURE HEALTH</span><div class="health-score"><strong>{{ securityScore(project) }}<small>/100</small></strong><div><b>Contrôles automatisés</b><span>Security · TFLint · Checkov</span></div></div><div class="health-bar"><i [style.width.%]="securityScore(project)"></i></div></div> }
+      
+      @if (activeTab() === 'code') { <div class="code-preview"><div><span>main.tf</span><button type="button">Copier</button></div><pre>{{ project.terraformCode || '// Aucun code Terraform disponible pour ce projet.' }}</pre></div> }
+      @if (activeTab() === 'security') { <div class="check-list"><div><span class="check-icon" [class.pass]="project.securityPassed">✓</span><b>Security analysis</b><small>{{ project.securityPassed ? 'Passed' : 'À vérifier' }}</small></div><div><span class="check-icon" [class.pass]="project.tflintPassed">✓</span><b>TFLint</b><small>{{ project.tflintPassed ? 'Passed' : 'À vérifier' }}</small></div><div><span class="check-icon" [class.pass]="project.checkovPassed">✓</span><b>Checkov policy</b><small>{{ project.checkovPassed ? 'Passed' : 'À vérifier' }}</small></div></div> }
+      @if (activeTab() === 'cost') { <div class="cost-focus"><span>ESTIMATION MENSUELLE</span><strong>{{ cost(project) }}</strong><p>Fourchette calculée à partir des ressources détectées par l’analyse IA.</p></div> }
+    </aside>
+  }
+</main>
